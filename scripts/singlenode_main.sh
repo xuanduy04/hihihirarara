@@ -12,8 +12,8 @@ EXP_NUM="auto"  # any number that is not an integer will use auto detection meth
 
 
 IS_MULTINODE_TRAINING=False
-source "${SCRIPT_DIR}/cli.sh" "$@"
-source "${SCRIPT_DIR}/core.sh"
+source "${SCRIPT_DIR}/_cli.sh" "$@"
+source "${SCRIPT_DIR}/_core.sh"
 
 # ============================== main ============================== #
 RANK=0

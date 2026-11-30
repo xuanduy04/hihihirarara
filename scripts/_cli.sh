@@ -16,7 +16,7 @@ Options:
                   (Optional) Formal advantage estimator name: rloo, grpo, dr.grpo, reinforce++, krpo, jspo,
                   reinforce_with_moving_average_baseline, tan, tmn.
   -e, -r, --exp, --experiment, --resume
-                  (Optional) Experiment number to resume. Non-integers (e.g. 'auto') start a new experiment.
+                  (Optional) Experiment number or directory to resume. Values not ending in a number (e.g. 'auto') start a new experiment.
   --all, --all-gpu, --all-gpus
                   (Optional, single-node only) Split all visible GPUs between generation and training,
                   generation taking the odd one out. Parallelism settings are left to the config.
@@ -39,7 +39,7 @@ while [[ $# -gt 0 ]]; do
         --all|--all-gpu|--all-gpus) [[ "$IS_MULTINODE_TRAINING" == False ]] || display_help; ALL_GPUS=True; shift ;;
         --config) CONFIG_PATH="$(realpath "$2")"; shift 2 ;;
         -a|--a|--adv|--advantage|--advantage-estimator) ADV_ESTIMATOR="$2"; shift 2 ;;
-        -e|-r|--exp|--experiment|--resume) EXP_NUM="$2"; shift 2 ;;
+        -e|-r|--exp|--experiment|--resume) [[ "$2" =~ ([0-9]+)/*$ ]] && EXP_NUM="${BASH_REMATCH[1]}"; shift 2 ;;
         *) display_help ;;
     esac
 done

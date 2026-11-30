@@ -78,9 +78,9 @@ MODEL_NAME="$(basename "$(read_config "policy.model_name")")"
 if [[ "$EXP_NUM" =~ ^[0-9]+$ ]]; then
     EXP_NUM=$(printf "%03d" $((10#$EXP_NUM)))
 else
-    EXP_NUM=$(auto_detect_exp_num "$OUTPUT_DIR" "${MODEL_NAME}-${ADV_ESTIMATOR}-exp")
+    EXP_NUM=$(auto_detect_exp_num "$OUTPUT_DIR" "${MODEL_NAME}-${ADV_ESTIMATOR}-${N_NODES}n${N_GPUS_PER_NODE}g-gen${GEN_NODES}n${GEN_GPUS_PER_NODE}g-exp")
 fi
-EXP_DIR="${OUTPUT_DIR}/${MODEL_NAME}-${ADV_ESTIMATOR}-exp${EXP_NUM}"
+EXP_DIR="${OUTPUT_DIR}/${MODEL_NAME}-${ADV_ESTIMATOR}-${N_NODES}n${N_GPUS_PER_NODE}g-gen${GEN_NODES}n${GEN_GPUS_PER_NODE}g-exp${EXP_NUM}"
 
 # LOG directories
 LOG_DIR="${EXP_DIR}/logs"
