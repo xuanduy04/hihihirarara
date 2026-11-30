@@ -144,7 +144,7 @@ def main() -> None:
         type=Path,
         help=(
             "Path to the output JSONL file (must end with .jsonl). "
-            "Defaults to '../data/math_with_judge/math_hendrycks{_mistral,_common}.jsonl' relative to this script's directory."
+            "Defaults to '../data/math_with_judge/math_hendrycks.jsonl' relative to this script's directory."
         ),
     )
     parser.add_argument(
@@ -160,12 +160,6 @@ def main() -> None:
         default=False,
         help="Skip invalid entries with a warning instead of aborting (default: false).",
     )
-    parser.add_argument(
-        "--is-mistral-model",
-        action="store_true",
-        default=False,
-        help="Use the Mistral system prompt and a '_mistral' default output suffix instead of '_common' (default: false).",
-    )
 
     args = parser.parse_args()
 
@@ -176,10 +170,10 @@ def main() -> None:
         else Path(__file__).resolve().parent.parent
         / "data"
         / "math_with_judge"
-        / f"math_hendrycks{'_mistral' if args.is_mistral_model else '_common'}.jsonl"
+        / "math_hendrycks.jsonl"
     )
     skip_on_error: bool = args.skip_on_error
-    system_prompt: str = get_system_prompt(args.is_mistral_model)
+    system_prompt: str = get_system_prompt("math")
 
     input_path = input_path.resolve()
     output_path = output_path.resolve()

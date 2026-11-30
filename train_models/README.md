@@ -74,4 +74,6 @@ Upstream references: Megatron-Bridge issue 4967, Automodel PR 3136.
 
 **Fix:** The `unsloth/Magistral-Small-2507` mirror was used for its tokenizer files, model weights were identical.
 
+### NOTE: We eventually did not train any Magistral-Small-2507 checkpoints due to encountering issues benchmarking resulting in abnormally low scores.
+
 ---

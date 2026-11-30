@@ -151,13 +151,8 @@ time_since() {
 # =============================== main python call =============================== #
 
 main_python_call() {
-    local data_path="${ROOT_DIR}/data/nemo_gym/data"
     local prompt_batch_size="$(read_config "grpo.num_prompts_per_step")"
-    case "${MODEL_NAME,,}" in
-        *mistral*|*magistral*) data_path="${data_path}/mistral" ;;
-        *)                     data_path="${data_path}/common" ;;
-    esac
-    data_path="${data_path}/combined_data_${prompt_batch_size}.jsonl"
+    local data_path="${ROOT_DIR}/data/nemo_gym/data/combined_data_${prompt_batch_size}.jsonl"
     token_ids_override="$(python "${SCRIPT_DIR}/utils/parse_token_ids.py" "$(read_config "policy.model_name")")"
 
     # Base commands

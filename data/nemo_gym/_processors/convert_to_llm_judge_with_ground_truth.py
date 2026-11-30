@@ -216,7 +216,7 @@ def main() -> None:
         type=Path,
         help=(
             "Path to the output JSONL file (must end with .jsonl). "
-            "Defaults to '../data/llm_judge_with_ground_truth/tulu_if{_mistral,_common}.jsonl' relative to this script's directory."
+            "Defaults to '../data/llm_judge_with_ground_truth/tulu_if.jsonl' relative to this script's directory."
         ),
     )
     parser.add_argument(
@@ -254,12 +254,6 @@ def main() -> None:
         default=False,
         help="Skip invalid entries with a warning instead of aborting (default: false).",
     )
-    parser.add_argument(
-        "--is-mistral-model",
-        action="store_true",
-        default=False,
-        help="Use the Mistral system prompt and a '_mistral' default output suffix instead of '_common' (default: false).",
-    )
 
     args = parser.parse_args()
 
@@ -270,7 +264,7 @@ def main() -> None:
         else Path(__file__).resolve().parent.parent
         / "data"
         / "llm_judge_with_ground_truth"
-        / f"tulu_if{'_mistral' if args.is_mistral_model else '_common'}.jsonl"
+        / "tulu_if.jsonl"
     )
     prompt_field: str = args.prompt_field
     tools_field: str = args.tools_field
@@ -278,7 +272,7 @@ def main() -> None:
     dataset: str = args.dataset.strip()
     skip_on_error: bool = args.skip_on_error
     allow_unknown_tool_keys: bool = args.allow_unknown_tool_keys
-    system_prompt: str = get_system_prompt(args.is_mistral_model, is_instruct_data=True)
+    system_prompt: str = get_system_prompt("if")
 
     if not dataset:
         logger.info("--dataset is empty; the 'dataset' field will be omitted from all output rows.")

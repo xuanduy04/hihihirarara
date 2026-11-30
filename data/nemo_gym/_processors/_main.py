@@ -11,13 +11,13 @@ _RESET = "\033[0m" if sys.stderr.isatty() else ""
 logging.basicConfig(level=logging.INFO, format=f"{_COLOR}%(asctime)s [%(levelname)s] %(message)s{_RESET}")
 logger = logging.getLogger(__name__)
 
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 HF_PROCESSORS_DIR = SCRIPT_DIR.parents[1] / "hf" / "_processors"
 HF_DATA_DIR = SCRIPT_DIR.parents[1] / "hf" / "data"
 DATA_DIR = SCRIPT_DIR.parent / "data"
 
 TULU_DATASET = "allenai/tulu-3-sft-personas-instruction-following"
-VARIANTS = (("mistral", True), ("common", False))
 
 
 def _preprocess_underscore_args(argv: list[str]) -> list[str]:
@@ -38,55 +38,22 @@ def _preprocess_underscore_args(argv: list[str]) -> list[str]:
     return out
 
 
-def _variant_commands(
-    script_path: Path,
-    input_path: Path,
-    env_dir: str,
-    stem: str,
-    extra_args: list[str],
-    output_suffixes: tuple[str, ...] = ("",),
-) -> list[tuple[str, list[str], list[Path]]]:
-    """Build the (label, command, outputs) triple of one conversion script for both prompt variants.
+def _get_command(script_path: Path, args: list[str], outputs: list[Path]) -> tuple[str, list[str], list[Path]]:
+    """Build the (label, command, outputs) triple of one script.
 
     Args:
-        script_path: Conversion script to run once per prompt variant.
-        input_path: Positional input file forwarded to the script.
-        env_dir: Environment folder under ``data/{mistral,common}/`` receiving the outputs.
-        stem: Output filename stem; the script receives ``f"{stem}_{variant}.jsonl"``.
-        extra_args: Fixed flags appended after the output path.
-        output_suffixes: Suffixes of the files the script actually writes; the declared outputs are
-            ``f"{stem}_{variant}{suffix}.jsonl"``.
+        script_path: Script to run with the current Python interpreter.
+        args: Arguments passed to the script.
+        outputs: Files the script writes.
 
     Returns:
-        Two (label, command, outputs) triples, mistral first, then common.
+        The (label, command, outputs) triple.
     """
-    steps: list[tuple[str, list[str], list[Path]]] = []
-    for variant, is_mistral in VARIANTS:
-        mistral_flag = ["--is-mistral-model"] if is_mistral else []
-        outputs = [DATA_DIR / variant / env_dir / f"{stem}_{variant}{suffix}.jsonl" for suffix in output_suffixes]
-        steps.append(
-            (
-                f"{script_path.name} ({variant})",
-                [
-                    sys.executable,
-                    str(script_path),
-                    str(input_path),
-                    "--output",
-                    str(DATA_DIR / variant / env_dir / f"{stem}_{variant}.jsonl"),
-                    *extra_args,
-                    *mistral_flag,
-                ],
-                outputs,
-            )
-        )
-    return steps
+    return script_path.name, [sys.executable, str(script_path), *args], outputs
 
 
 def _conversion_commands() -> list[tuple[str, list[str], list[Path]]]:
     """Build every dataset-conversion command in run order: math, code, then instruction-following.
-
-    The variant-independent merge/dedup steps (``merge_coder1_deepcoder.py`` and ``process_tulu_if.py``) each run once
-    and feed both prompt variants of their downstream converter.
 
     Returns:
         (label, command, outputs) triples in run order.
@@ -101,50 +68,52 @@ def _conversion_commands() -> list[tuple[str, list[str], list[Path]]]:
     code_merged = HF_DATA_DIR / "code_merged.jsonl"
     tulu_if_dedup = HF_DATA_DIR / "tulu_if_dedup.jsonl"
     genrm_extra_args = ["--prompt-field", "prompt", "--ground-truth-field", "reference", "--dataset", TULU_DATASET]
+    deepscaler_output = DATA_DIR / "math_with_judge" / "deepscaler.jsonl"
+    hendrycks_output = DATA_DIR / "math_with_judge" / "math_hendrycks.jsonl"
+    code_output = DATA_DIR / "code_gen" / "coder1_deepcoder.jsonl"
+    tulu_output = DATA_DIR / "llm_judge_with_ground_truth" / "tulu_if_processed.jsonl"
 
     commands: list[tuple[str, list[str], list[Path]]] = []
 
     # Math
     # DeepScaleR-Preview-Dataset from huggingface has 6 entries with empty answer fields, so we skip those.
-    commands += _variant_commands(
-        SCRIPT_DIR / "deepscaler.py", deepscaler_input, "math_with_judge", "deepscaler", ["--skip-on-error"]
+    commands.append(
+        _get_command(
+            SCRIPT_DIR / "deepscaler.py",
+            [str(deepscaler_input), "--output", str(deepscaler_output), "--skip-on-error"],
+            [deepscaler_output],
+        )
     )
     # qwedsacf/competition_math from huggingface has 2 entries with empty last \boxed{} in its 'solution' field, so we skip those
-    commands += _variant_commands(
-        SCRIPT_DIR / "math_hendrycks.py", hendrycks_input, "math_with_judge", "math_hendrycks", ["--skip-on-error"]
+    commands.append(
+        _get_command(
+            SCRIPT_DIR / "math_hendrycks.py",
+            [str(hendrycks_input), "--output", str(hendrycks_output), "--skip-on-error"],
+            [hendrycks_output],
+        )
     )
 
     # Code
     commands.append(
-        (
-            "merge_coder1_deepcoder.py",
-            [
-                sys.executable,
-                str(HF_PROCESSORS_DIR / "merge_coder1_deepcoder.py"),
-                "--data-dir",
-                str(HF_DATA_DIR),
-                "--out",
-                str(code_merged),
-            ],
+        _get_command(
+            HF_PROCESSORS_DIR / "merge_coder1_deepcoder.py",
+            ["--data-dir", str(HF_DATA_DIR), "--out", str(code_merged)],
             [code_merged],
         )
     )
-    commands += _variant_commands(
-        SCRIPT_DIR / "convert_to_code_gen_simple_agent.py",
-        code_merged,
-        "code_gen",
-        "coder1_deepcoder",
-        [],
-        ("-multiple_tests", "-single_test"),
+    commands.append(
+        _get_command(
+            SCRIPT_DIR / "convert_to_code_gen_simple_agent.py",
+            [str(code_merged), "--output", str(code_output)],
+            [code_output.with_name(f"{code_output.stem}{suffix}.jsonl") for suffix in ("-multiple_tests", "-single_test")],
+        )
     )
 
     # IF
     commands.append(
-        (
-            "process_tulu_if.py",
+        _get_command(
+            HF_PROCESSORS_DIR / "process_tulu_if.py",
             [
-                sys.executable,
-                str(HF_PROCESSORS_DIR / "process_tulu_if.py"),
                 "--data-dir",
                 str(HF_DATA_DIR),
                 "--out",
@@ -156,42 +125,32 @@ def _conversion_commands() -> list[tuple[str, list[str], list[Path]]]:
             [tulu_if_dedup],
         )
     )
-    commands += _variant_commands(
-        SCRIPT_DIR / "convert_to_llm_judge_with_ground_truth.py",
-        tulu_if_dedup,
-        "llm_judge_with_ground_truth",
-        "tulu_if_processed",
-        genrm_extra_args,
+    commands.append(
+        _get_command(
+            SCRIPT_DIR / "convert_to_llm_judge_with_ground_truth.py",
+            [str(tulu_if_dedup), "--output", str(tulu_output), *genrm_extra_args],
+            [tulu_output],
+        )
     )
     return commands
 
 
 def _merge_commands(batch_size: int) -> list[tuple[str, list[str], list[Path]]]:
-    """Build the combined-dataset merge command for each prompt variant, mistral first.
+    """Build the combined-dataset merge command.
 
     Args:
         batch_size: Rows per batch, split equally across environments, forwarded as ``--batch-size``.
 
     Returns:
-        Two (label, command, outputs) triples, mistral first, then common.
+        A one-element list holding the (label, command, outputs) triple.
     """
+    combined_output = DATA_DIR / f"combined_data_{batch_size}.jsonl"
     return [
-        (
-            f"merge_multi_environment_datasets.py ({variant})",
-            [
-                sys.executable,
-                str(SCRIPT_DIR / "merge_multi_environment_datasets.py"),
-                str(DATA_DIR / variant),
-                "--batch-size",
-                str(batch_size),
-                "--num-steps",
-                "505",
-                "--output",
-                str(DATA_DIR / variant / f"combined_data_{batch_size}.jsonl"),
-            ],
-            [DATA_DIR / variant / f"combined_data_{batch_size}.jsonl"],
+        _get_command(
+            SCRIPT_DIR / "merge_multi_environment_datasets.py",
+            [str(DATA_DIR), "--batch-size", str(batch_size), "--num-steps", "505", "--output", str(combined_output)],
+            [combined_output],
         )
-        for variant, _ in VARIANTS
     ]
 
 
@@ -214,7 +173,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
             "Run every dataset-processing script in order: convert the datasets under train_data/hf/data into "
-            "train_data/nemo_gym/data/{mistral,common}/<environment>/ files, then merge each variant's environment "
+            "train_data/nemo_gym/data/<environment>/ files, then merge the environment "
             "datasets into combined_data_<batch_size>.jsonl."
         )
     )

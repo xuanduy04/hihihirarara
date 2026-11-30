@@ -386,7 +386,7 @@ def main() -> None:
             "Base path of the output JSONL files (must end with .jsonl). Two files are written next to it: "
             f"'<stem>{MULTIPLE_TESTS_SUFFIX}.jsonl' (entries with 2+ unit tests) and "
             f"'<stem>{SINGLE_TEST_SUFFIX}.jsonl' (entries with exactly 1 unit test). "
-            "Defaults to '../data/code_gen/coder1_deepcoder{_mistral,_common}.jsonl' relative to this script's directory."
+            "Defaults to '../data/code_gen/coder1_deepcoder.jsonl' relative to this script's directory."
         ),
     )
     parser.add_argument(
@@ -403,12 +403,6 @@ def main() -> None:
         default=False,
         help="Skip invalid entries with a warning instead of aborting (default: false).",
     )
-    parser.add_argument(
-        "--is-mistral-model",
-        action="store_true",
-        default=False,
-        help="Use the Mistral system prompt and a '_mistral' default output suffix instead of '_common' (default: false).",
-    )
 
     args = parser.parse_args()
 
@@ -419,11 +413,11 @@ def main() -> None:
         else Path(__file__).resolve().parent.parent
         / "data"
         / "code_gen"
-        / f"coder1_deepcoder{'_mistral' if args.is_mistral_model else '_common'}.jsonl"
+        / "coder1_deepcoder.jsonl"
     )
     agent_name: str = args.agent_name.strip()
     skip_on_error: bool = args.skip_on_error
-    system_prompt: str = get_system_prompt(args.is_mistral_model)
+    system_prompt: str = get_system_prompt("code")
 
     if not agent_name:
         parser.error("--agent-name must not be empty")
