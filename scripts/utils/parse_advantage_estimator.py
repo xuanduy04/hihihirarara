@@ -16,7 +16,7 @@ FORMALLY_NAMED_ADVANTAGE_ESTIMATORS: dict[str, dict[str, str | bool]] = {
         "minus_baseline": True,
         "normalize_rewards": True
     },
-    "drgrpo": {
+    "drgrpo": {  # similar argument to REINFORCE++'s
         "name": "grpo",
         "minus_baseline": True,
         "normalize_rewards": False
@@ -36,6 +36,7 @@ FORMALLY_NAMED_ADVANTAGE_ESTIMATORS: dict[str, dict[str, str | bool]] = {
         "name": "jspo",
         "per_environment": False
     },
+
     # Multi-task baselines
     "tan": {  # Task Advantage Normalization (https://arxiv.org/abs/2510.04206)
         "name": "tan"
@@ -44,15 +45,41 @@ FORMALLY_NAMED_ADVANTAGE_ESTIMATORS: dict[str, dict[str, str | bool]] = {
         "name": "tmn",
         "use_reweight": False
     },
+    "trr++": {  # Task-Relative REINFORCE++ (https://arxiv.org/abs/2505.03335)
+        "name": "reinforce++",
+        "normalize_rewards": True,
+        "minus_baseline": False,  # NOTE: TRR++, from my understanding does NOT use a baseline...
+        "per_environment": True
+    },
+    "rae": {  # Role-conditioned Advantage Estimation from SPIRAL (https://arxiv.org/abs/2506.24119)
+        "name": "rae"
+    },
+
+    # History baselines
+    "ebpo": {  # EBPO (https://arxiv.org/abs/2602.05165)
+        "name": "ebpo",
+        "per_environment": False
+    },
+    # Multi-task baselines with history
+    "ebpotopic": {
+        "name": "ebpo",
+        "per_environment": True
+    },
 }  # fmt: skip
 
 
 ALTERNATE_FORMALLY_NAMED_ADVANTAGE_ESTIMATORS: dict[str, str] = {
+    "empiricalbayes": "ebpo",
     "kalmanfilter": "krpo",
+    "roleconditionedadvantageestimation": "rae",
     "stein": "jspo",
     "taskadvantagenormalization": "tan",
     "tasklevelmeannormalization": "tmn",
     "taskmeannormalization": "tmn",
+    "taskrelativereinforce++": "trr++",
+    "ebpopertopic": "ebpotopic",
+    "ebpoperenv": "ebpotopic",
+    "ebpoenv": "ebpotopic",
 }  # fmt: skip
 
 

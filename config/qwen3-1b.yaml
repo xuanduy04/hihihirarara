@@ -4,8 +4,15 @@ defaults: "core.yaml"
 # Cluster
 # =============================================================================
 cluster:
-  num_generation: 1
-  num_training: 1
+  num_generation: 6
+  num_training: 2
+
+# =============================================================================
+# Checkpointing
+# =============================================================================
+checkpointing:
+  save_period: 10
+  ft_save_period: ${checkpointing.save_period}
 
 # =============================================================================
 # GRPO Algorithm
@@ -49,10 +56,9 @@ policy:
     vllm_cfg:
       kv_cache_dtype: "auto"
       tensor_parallel_size: 1
-      gpu_memory_utilization: 0.9567
       http_server_serving_chat_kwargs:
         reasoning_parser: qwen3
     vllm_kwargs:
       attention_backend: FLASH_ATTN
-      max_num_seqs: 512
+      max_num_seqs: 384
       max_num_batched_tokens: 16384

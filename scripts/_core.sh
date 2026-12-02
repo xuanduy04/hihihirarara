@@ -40,7 +40,7 @@ if (( N_NODES * N_GPUS_PER_NODE > WORLD_SIZE )); then
     exit 0
 fi
 
-ADV_ESTIMATOR_OVERRIDE="$(python "${SCRIPT_DIR}/utils/parse_advantage_estimator.py" "${ADV_ESTIMATOR}")"
+ADV_ESTIMATOR_OVERRIDE="$(python "${SCRIPT_DIR}/utils/parse_advantage_estimator.py" "${ADV_ESTIMATOR}")" || exit 1
 ADV_ESTIMATOR="${ADV_ESTIMATOR_OVERRIDE%% *}"
 ADV_ESTIMATOR_OVERRIDE="${ADV_ESTIMATOR_OVERRIDE#* }"
 

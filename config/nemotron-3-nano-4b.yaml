@@ -52,7 +52,6 @@ policy:
     vllm_cfg:
       kv_cache_dtype: "auto"
       tensor_parallel_size: 1
-      gpu_memory_utilization: 0.9567
       http_server_serving_chat_kwargs:
         reasoning_parser: qwen3
     vllm_kwargs:

@@ -22,8 +22,8 @@ checkpointing:
   higher_is_better: true
   keep_top_k: ${infinite}
   ft_keep_latest_k: ${infinite}
-  save_period: 1
-  ft_save_period: 1
+  save_period: 5
+  ft_save_period: ${checkpointing.save_period}
   checkpoint_must_save_by: "67:00:06:07"
   model_save_format: "safetensors"  # DTensor backend only
   save_consolidated: false  # DTensor backend only
@@ -36,7 +36,7 @@ grpo:
   num_generations_per_prompt: 8
   max_rollout_turns: 1
   max_num_epochs: ${infinite}
-  max_num_steps: 500
+  max_num_steps: 503
   advantage_clip_low: -20
   advantage_clip_high: 20
   val_period: -1
@@ -228,7 +228,7 @@ policy:
     use_gloo_process_groups: false
 
     checkpoint:
-      async_save: true
+      async_save: false
       ckpt_assume_constant_structure: false
       fully_parallel_save_process_group: "ep_dp"
       fully_parallel_load_process_group: "ep_dp"
@@ -279,7 +279,7 @@ policy:
       tensor_parallel_size: 1
       pipeline_parallel_size: 1
       expert_parallel_size: 1
-      gpu_memory_utilization: 0.9567
+      gpu_memory_utilization: 0.9
       max_model_len: ${policy.max_total_sequence_length}
       enforce_eager: false
       use_deep_gemm: false
@@ -326,8 +326,8 @@ data:
 # =============================================================================
 env:
   should_use_nemo_gym: true
-  should_log_nemo_gym_responses: true
-  should_log_hashed_nemo_gym_responses: true
+  should_log_nemo_gym_responses: false
+  should_log_hashed_nemo_gym_responses: false
   nemo_gym:
     skip_venv_if_present: true
     port_range_low: 15001
@@ -346,7 +346,7 @@ env:
     policy_model:
       responses_api_models:
         vllm_model:
-          num_workers: 16
+          num_workers: 64
           num_groups_nemo_rl: ${add:${grpo.async_grpo.max_trajectory_age_steps}, 1}
           # Model-specific (Nemotron chat template): keep reasoning in multi-turn
           # history so the trajectory grows monotonically for token-in-token-out RL.
@@ -366,25 +366,26 @@ env:
     code_gen:
       resources_servers:
         code_gen:
-          num_processes: 64
+          num_processes: 672
           unit_test_timeout_secs: 10
           debug: false
-
-    math_with_judge:
-      resources_servers:
-        math_with_judge:
-          num_processes: 8
-          should_use_judge: false
 
     llm_judge_with_ground_truth:
       resources_servers:
         llm_judge_with_ground_truth:
+          num_processes: 672
           llm_judge_server_url: ${cluster.llm_judge.llm_judge_server_url}
           llm_judge_model: ${cluster.llm_judge.llm_judge_model}
           llm_judge_responses_create_params:
             temperature: 0.6
             top_p: 0.95
           llm_judge_endpoint_max_concurrency: 1024
+
+    math_with_judge:
+      resources_servers:
+        math_with_judge:
+          num_processes: 672
+          should_use_judge: false
 
 # =============================================================================
 # Logger

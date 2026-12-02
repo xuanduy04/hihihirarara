@@ -13,7 +13,7 @@ Arguments:
 Options:
   --config        (Optional) Same as CONFIG. Setting both will result in undefined behaviour.
   -a, --adv, --advantage, --advantage-estimator
-                  (Optional) Formal advantage estimator name: rloo, grpo, dr.grpo, reinforce++, krpo, jspo, tan, tmn.
+                  (Optional) Formal advantage estimator name: rloo, grpo, dr.grpo, reinforce++, krpo, jspo, ebpo, ebpo-topic, tan, tmn, trr++, rae.
   -e, -r, --exp, --experiment, --resume
                   (Optional) Experiment number or directory to resume. Values not ending in a number (e.g. 'auto') start a new experiment.
   --all, --all-gpu, --all-gpus

@@ -8,6 +8,13 @@ cluster:
   num_training: 4
 
 # =============================================================================
+# Checkpointing
+# =============================================================================
+checkpointing:
+  save_period: 5
+  ft_save_period: ${checkpointing.save_period}
+
+# =============================================================================
 # GRPO Algorithm
 # =============================================================================
 grpo:
@@ -57,7 +64,6 @@ policy:
       kv_cache_dtype: "auto"
       tensor_parallel_size: 2
       expert_parallel_size: 2
-      gpu_memory_utilization: 0.9567
       http_server_serving_chat_kwargs:
         # tool_parser: glm47
         reasoning_parser: glm45
