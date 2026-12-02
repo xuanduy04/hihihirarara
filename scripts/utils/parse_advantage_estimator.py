@@ -36,10 +36,6 @@ FORMALLY_NAMED_ADVANTAGE_ESTIMATORS: dict[str, dict[str, str | bool]] = {
         "name": "jspo",
         "per_environment": False
     },
-    # History-using baselines
-    "reinforcewithmovingaveragebaseline": {  # REINFORCE with moving average baseline (https://aclanthology.org/2024.acl-long.662)
-        "name": "reinforce_with_moving_average_baseline"
-    },
     # Multi-task baselines
     "tan": {  # Task Advantage Normalization (https://arxiv.org/abs/2510.04206)
         "name": "tan"
