@@ -12,14 +12,14 @@ FORMALLY_NAMED_ADVANTAGE_ESTIMATORS: dict[str, dict[str, str | bool]] = {
         "per_environment": False
     },
     "drgrpo": {  # DR. GRPO (https://arxiv.org/abs/2503.20783)
-        # With per-env normalization, also called Task-level Mean Normalization - TMN (https://arxiv.org/abs/2605.19577)
+        # With per-env normalization, also called Task-level Mean Normalization (https://arxiv.org/abs/2605.19577)
         "name": "grpo",
         "minus_baseline": True,
         "normalize_rewards": False
     },
     "krpo": {  # KRPO (https://arxiv.org/abs/2505.07527)
         "name": "krpo"
-        # Related, and has an interesting usage of Kalman filters.
+        # Related work, and has an interesting usage of Kalman filters.
         # NOTE: normalization has not been removed in current implementation.
     },
 
@@ -45,7 +45,8 @@ FORMALLY_NAMED_ADVANTAGE_ESTIMATORS: dict[str, dict[str, str | bool]] = {
 
     # Multi-task baselines
     "reinforce++perenv": {  # REINFORCE++ (per-env variant)
-        # Adding per-env normalization, and removing the baseline, also called Task-Relative REINFORCE++ (https://arxiv.org/abs/2505.03335) (TRR++ doesn't use a baseline, according to the official implementation)
+        # With per-env normalization, also called Task Advantage Normalization (https://arxiv.org/abs/2510.04206)
+        # With per-env normalization, but removing the baseline, also called Task-Relative REINFORCE++ (https://arxiv.org/abs/2505.03335) (TRR++ doesn't use a baseline, according to the official implementation)
         "name": "reinforce++",
         "normalize_rewards": False,
         "minus_baseline": True,

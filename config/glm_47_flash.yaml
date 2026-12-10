@@ -52,6 +52,9 @@ policy:
     optimizer:
       lr: 1.0e-6
       min_lr: ${policy.megatron_cfg.optimizer.lr}
+      optimizer_cpu_offload: true  # if false, make sure your GLM runs do not need to be resumed.
+      optimizer_offload_fraction: 1.0  # HIRA requires full offload (hybrid is unsupported)
+      pin_cpu_params: false  # transient pinned bf16 clone is unused with param_update_in_fp32=True
 
     scheduler:
       lr_warmup_init: 1.0e-7
