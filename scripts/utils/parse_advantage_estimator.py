@@ -4,82 +4,81 @@ import re
 
 FORMALLY_NAMED_ADVANTAGE_ESTIMATORS: dict[str, dict[str, str | bool]] = {
     # Prompt-level baseline
-    "rloo": {
+    "rloo": {  # RLOO (https://arxiv.org/abs/2402.14740)
         "name": "reinforce++",
         "normalize_rewards": False,
         "minus_baseline": True,
         "use_leave_one_out_baseline": True,
         "per_environment": False
     },
-    "grpo": {
-        "name": "grpo",
-        "minus_baseline": True,
-        "normalize_rewards": True
-    },
-    "drgrpo": {  # similar argument to REINFORCE++'s
+    "drgrpo": {  # DR. GRPO (https://arxiv.org/abs/2503.20783)
+        # With per-env normalization, also called Task-level Mean Normalization (https://arxiv.org/abs/2605.19577)
         "name": "grpo",
         "minus_baseline": True,
         "normalize_rewards": False
     },
-    "reinforce++": {  # I do argue that there is little merit to adding `REINFORCE++ w/ baseline` compared to others, as the method's main "contribution" is batch-level norm, its baseline is exactly to GRPO's.
-        "name": "reinforce++",
-        "normalize_rewards": True,
-        "minus_baseline": True,
-        "per_environment": False
-    },
     "krpo": {  # KRPO (https://arxiv.org/abs/2505.07527)
         "name": "krpo"
+        # Related work, and has an interesting usage of Kalman filters.
+        # NOTE: normalization has not been removed in current implementation.
     },
 
     # Batch-level baselines
+    # (Ablations. Run only on Qwen3-1.7B, we know that these are worse than their respective "per-env" variants)
+    "reinforce++": {  # REINFORCE++ (https://arxiv.org/abs/2501.03262v1)
+        "name": "reinforce++",
+        "normalize_rewards": False,
+        "minus_baseline": True,
+        "batch_level_baseline": True,
+        "per_environment": False
+    },
     "jspo": {  # JSPO (https://arxiv.org/abs/2511.03710)
         "name": "jspo",
         "per_environment": False
     },
-
-    # Multi-task baselines
-    "tan": {  # Task Advantage Normalization (https://arxiv.org/abs/2510.04206)
-        "name": "tan"
-    },
-    "tmn": {  # Task-level Mean Normalization (TMN) (https://arxiv.org/abs/2605.19577)
-        "name": "tmn",
-        "use_reweight": False
-    },
-    "trr++": {  # Task-Relative REINFORCE++ (https://arxiv.org/abs/2505.03335)
-        "name": "reinforce++",
-        "normalize_rewards": True,
-        "minus_baseline": False,  # NOTE: TRR++, from my understanding does NOT use a baseline...
-        "per_environment": True
-    },
-    "rae": {  # Role-conditioned Advantage Estimation from SPIRAL (https://arxiv.org/abs/2506.24119)
-        "name": "rae"
-    },
-
-    # History baselines
+    # Batch-level baseline with history 
+    # (Similar to "Batch-level baselines", we know this doesn't perform as good as its per-env variant)
     "ebpo": {  # EBPO (https://arxiv.org/abs/2602.05165)
         "name": "ebpo",
+        "normalize_rewards": False,  # for a fair comparison between baselines, we do not do post normalization
         "per_environment": False
     },
-    # Multi-task baselines with history
-    "ebpotopic": {
-        "name": "ebpo",
+
+    # Multi-task baselines
+    "reinforce++perenv": {  # REINFORCE++ (per-env variant)
+        # With per-env normalization, also called Task Advantage Normalization (https://arxiv.org/abs/2510.04206)
+        # With per-env normalization, but removing the baseline, also called Task-Relative REINFORCE++ (https://arxiv.org/abs/2505.03335) (TRR++ doesn't use a baseline, according to the official implementation)
+        "name": "reinforce++",
+        "normalize_rewards": False,
+        "minus_baseline": True,
+        "batch_level_baseline": True,
         "per_environment": True
+    },
+    "jspoperenv": {  # JSPO (per-env variant)
+        "name": "jspo",
+        "per_environment": True
+    },
+    # Multi-task baselines with history
+    "ebpoperenv": {  # EBPO (per-env variant)
+        "name": "ebpo",
+        "normalize_rewards": False,
+        "per_environment": True
+    },
+    "rae": {  # Role-conditioned Advantage Estimation, from SPIRAL (https://arxiv.org/abs/2506.24119)
+        "name": "rae"
+    },
+    "test": {
+        "name": "test"
     },
 }  # fmt: skip
 
 
 ALTERNATE_FORMALLY_NAMED_ADVANTAGE_ESTIMATORS: dict[str, str] = {
-    "empiricalbayes": "ebpo",
-    "kalmanfilter": "krpo",
-    "roleconditionedadvantageestimation": "rae",
-    "stein": "jspo",
-    "taskadvantagenormalization": "tan",
-    "tasklevelmeannormalization": "tmn",
-    "taskmeannormalization": "tmn",
-    "taskrelativereinforce++": "trr++",
-    "ebpopertopic": "ebpotopic",
-    "ebpoperenv": "ebpotopic",
-    "ebpoenv": "ebpotopic",
+    "grpo":"drgrpo",
+    "jspoenv": "jspoperenv",
+    "ebpoenv": "ebpoperenv",
+    "rolecondition": "rae",
+    "roleconditioned": "rae",
 }  # fmt: skip
 
 
